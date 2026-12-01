@@ -1,0 +1,516 @@
+{
+  "weeks": [
+    {
+      "n": 1,
+      "phase": 1,
+      "title": "Linux, C và bộ công cụ quan sát",
+      "tasks": [
+        "Ghi cấu hình môi trường và phiên bản kernel",
+        "Giải thích process → syscall → kernel → driver",
+        "Đọc được output của ip, ss và strace"
+      ],
+      "question": "Vì sao socket được biểu diễn bằng file descriptor nhưng đọc socket vẫn có thể bị block?",
+      "answer": "File descriptor là tham chiếu tới đối tượng trong kernel. Với blocking socket, read/recv có thể chờ tới khi có dữ liệu, EOF hoặc lỗi; nó không bảo đảm dữ liệu luôn sẵn sàng.",
+      "refs": [
+        "bootlin"
+      ],
+      "artifact": "notes/week-01.md: môi trường, một kết nối mẫu và giải thích syscall."
+    },
+    {
+      "n": 2,
+      "phase": 1,
+      "title": "Namespace, veth và lab lặp lại được",
+      "tasks": [
+        "Dựng và xóa được topology",
+        "Giải thích namespace và hai đầu veth",
+        "Lưu script tái hiện cùng sơ đồ"
+      ],
+      "question": "Vì sao hai namespace có thể dùng cùng một port?",
+      "answer": "Socket/port thuộc tài nguyên mạng được cô lập theo namespace; hai process ở hai namespace có thể bind cùng địa chỉ và port mà không xung đột với nhau.",
+      "refs": [
+        "namespace"
+      ],
+      "artifact": "notes/week-02.md và sơ đồ topology đã tự giải thích."
+    },
+    {
+      "n": 3,
+      "phase": 2,
+      "title": "Ethernet, ARP và subnet",
+      "tasks": [
+        "Tính được network/broadcast của một subnet /24 và /27",
+        "Chỉ đúng MAC next hop trong capture",
+        "Phân biệt neighbor table với routing table"
+      ],
+      "question": "Khi ping một máy khác subnet, ARP request của client có được router forward tới subnet kia không?",
+      "answer": "Trong topology routing này, ARP broadcast thuộc link cục bộ và không được IP router chuyển tiếp. Router tự phân giải neighbor trên link đầu ra.",
+      "refs": [
+        "bootlin",
+        "namespace"
+      ],
+      "artifact": "captures/week-03.pcap và bảng MAC/IP ở hai link."
+    },
+    {
+      "n": 4,
+      "phase": 2,
+      "title": "Routing, ICMP và MTU",
+      "tasks": [
+        "Giải thích longest prefix match và đường về",
+        "Chứng minh TTL thay đổi qua router",
+        "Phân tích được một lỗi MTU bằng capture"
+      ],
+      "question": "Ping payload nhỏ thành công nhưng truyền TCP lớn bị treo có loại trừ lỗi mạng không?",
+      "answer": "Không. Cần kiểm tra PMTU, ICMP bị chặn, retransmission và kích thước packet; payload nhỏ chưa kiểm tra được toàn bộ đường truyền.",
+      "refs": [
+        "kernel"
+      ],
+      "artifact": "notes/week-04.md: bảng giả thuyết và bằng chứng cho forwarding/MTU."
+    },
+    {
+      "n": 5,
+      "phase": 2,
+      "title": "TCP, UDP, DHCP, DNS và IPv6",
+      "tasks": [
+        "Đọc sequence/ACK và phân biệt TCP với UDP",
+        "Mô tả DNS và DHCP ở mức luồng trao đổi",
+        "Ping IPv6 và giải thích Neighbor Discovery"
+      ],
+      "question": "Vì sao không thể thay ARP bằng cách giữ nguyên mọi giả định khi chuyển sang IPv6?",
+      "answer": "IPv6 dùng Neighbor Discovery qua ICMPv6 và còn dùng ICMPv6 cho các chức năng quan trọng khác. Cấu hình địa chỉ, router discovery và xử lý MTU cũng cần được xem xét riêng.",
+      "refs": [
+        "tcp",
+        "bootlin"
+      ],
+      "artifact": "captures/week-05-tcp.pcap và ghi chú IPv4/IPv6."
+    },
+    {
+      "n": 6,
+      "phase": 3,
+      "title": "Linux bridge và VLAN",
+      "tasks": [
+        "Phân biệt FDB, neighbor và route",
+        "Dựng bridge và quan sát MAC learning",
+        "Chứng minh cách ly VLAN 10/20"
+      ],
+      "question": "Hai máy cùng IP subnet nhưng khác VLAN có chắc ping được nhau không?",
+      "answer": "Không. Subnet giống nhau khiến host cố phân giải neighbor trên link, nhưng VLAN đang tách link/broadcast domain nên ARP không tới được phía kia trong cấu hình thông thường.",
+      "refs": [
+        "kernel",
+        "bootlin"
+      ],
+      "artifact": "notes/week-06.md, sơ đồ bridge và bảng VLAN/port."
+    },
+    {
+      "n": 7,
+      "phase": 3,
+      "title": "Policy routing và cấu hình bền vững",
+      "tasks": [
+        "Đọc được ip rule và nhiều routing table",
+        "Giải thích source-based routing và đường về",
+        "Phân biệt runtime với persistent configuration"
+      ],
+      "question": "Vì sao xem mỗi ip route vẫn có thể bỏ sót nguyên nhân chọn sai đường?",
+      "answer": "Output mặc định thường tập trung main table. Policy rule có thể chọn một bảng khác theo source, mark hoặc thuộc tính khác; cần xem ip rule và các bảng liên quan.",
+      "refs": [
+        "kernel"
+      ],
+      "artifact": "notes/week-07.md và cấu hình mạng mẫu của VM."
+    },
+    {
+      "n": 8,
+      "phase": 3,
+      "title": "Quy trình chẩn đoán và DNS resolver",
+      "tasks": [
+        "Phân tích năm lỗi có bằng chứng",
+        "Phân biệt DNS test với toàn bộ NSS lookup",
+        "Viết runbook chẩn đoán có thứ tự"
+      ],
+      "question": "Timeout có chứng minh server đã nhận request không?",
+      "answer": "Không. Request hoặc reply có thể bị mất ở nhiều điểm; cần capture hai đầu, counter và log để xác định nơi gián đoạn.",
+      "refs": [
+        "bootlin"
+      ],
+      "artifact": "notes/week-08-runbook.md với năm báo cáo lỗi ngắn."
+    },
+    {
+      "n": 9,
+      "phase": 4,
+      "title": "UDP và vòng đời socket bằng C",
+      "tasks": [
+        "Viết UDP echo có kiểm tra lỗi",
+        "Dùng getaddrinfo và byte order đúng",
+        "Ghi hành vi timeout và datagram truncation"
+      ],
+      "question": "connect trên UDP có bảo đảm peer đang hoạt động không?",
+      "answer": "Không. Nó thiết lập peer mặc định và ảnh hưởng lọc/nhận lỗi cho socket, nhưng không thực hiện handshake để chứng minh ứng dụng phía kia đang chạy.",
+      "refs": [
+        "bootlin"
+      ],
+      "artifact": "src/udp_*.c, hướng dẫn build và capture UDP."
+    },
+    {
+      "n": 10,
+      "phase": 4,
+      "title": "TCP framing, partial I/O và đóng kết nối",
+      "tasks": [
+        "TCP framing đúng với dữ liệu bị chia/gộp",
+        "Xử lý EOF, EINTR và lỗi gửi",
+        "Giới hạn bộ nhớ cho length từ peer"
+      ],
+      "question": "recv trả 0 có nghĩa là nhận một message có độ dài bằng 0 không?",
+      "answer": "Với TCP và yêu cầu nhận số byte lớn hơn 0, đó là EOF: peer đã đóng chiều gửi. Message rỗng phải được biểu diễn bằng framing riêng của giao thức ứng dụng.",
+      "refs": [
+        "tcp"
+      ],
+      "artifact": "src/tcp_*.c và bảng các trường hợp chia/gộp/đóng kết nối."
+    },
+    {
+      "n": 11,
+      "phase": 4,
+      "title": "Nonblocking I/O, poll/epoll và backpressure",
+      "tasks": [
+        "Server đa client không block toàn cục",
+        "Có backpressure và giới hạn queue",
+        "Timeout/reconnect có hành vi xác định"
+      ],
+      "question": "EAGAIN trên nonblocking recv có phải lỗi cần đóng socket ngay không?",
+      "answer": "Không. Thường đó là chưa có dữ liệu sẵn lúc này. Giữ state và chờ readiness tiếp theo, đồng thời vẫn xử lý timeout và các lỗi thật.",
+      "refs": [
+        "tcp",
+        "bootlin"
+      ],
+      "artifact": "src/ server đa client và báo cáo thử slow peer."
+    },
+    {
+      "n": 12,
+      "phase": 5,
+      "title": "Netfilter hooks và firewall có trạng thái",
+      "tasks": [
+        "Vẽ được hook cho local/transit traffic",
+        "Đọc được counter của rule",
+        "Giải thích new và established ở mức flow"
+      ],
+      "question": "Muốn chặn client đi qua router tới server thì chỉ thêm input rule ở router có đủ không?",
+      "answer": "Không trong đường đi IP forwarding này. Packet không gửi tới router cục bộ; cần kiểm tra forward chain cùng các hook liên quan.",
+      "refs": [
+        "nft"
+      ],
+      "artifact": "notes/week-12.md và ruleset có chú giải."
+    },
+    {
+      "n": 13,
+      "phase": 5,
+      "title": "SNAT, masquerade và conntrack",
+      "tasks": [
+        "Phân biệt SNAT với routing/filtering",
+        "Đọc tuple gốc và tuple phản hồi trong conntrack",
+        "Chứng minh mapping bằng capture hai phía"
+      ],
+      "question": "Vì sao counter ở NAT chain có thể thấp hơn số packet gửi?",
+      "answer": "NAT chain được dùng để thiết lập mapping cho flow; các packet sau dùng mapping conntrack đã lưu thay vì đánh giá lại toàn bộ NAT rules như flow mới.",
+      "refs": [
+        "nft"
+      ],
+      "artifact": "captures/week-13-before-after.pcap và chú giải NAT tuple."
+    },
+    {
+      "n": 14,
+      "phase": 5,
+      "title": "DNAT, port forwarding và truy vết rule",
+      "tasks": [
+        "Port forwarding hoạt động trong lab",
+        "Giải thích route chiều về qua router NAT",
+        "Phân tích một lỗi DNAT theo từng bước"
+      ],
+      "question": "DNAT đúng và counter tăng đã chứng minh dịch vụ truy cập được chưa?",
+      "answer": "Chưa. Packet vẫn có thể bị chặn ở forward, thiếu route, không có listener hoặc phản hồi đi sai đường.",
+      "refs": [
+        "nft"
+      ],
+      "artifact": "ruleset gateway và runbook kiểm tra port forwarding."
+    },
+    {
+      "n": 15,
+      "phase": 6,
+      "title": "Đường TX: socket tới driver",
+      "tasks": [
+        "Ghi phiên bản source khớp môi trường",
+        "Vẽ TX qua các subsystem chính",
+        "Giải thích metadata và data của skb"
+      ],
+      "question": "send thành công có bảo đảm frame đã ra dây và peer đã xử lý không?",
+      "answer": "Không. Thành công thường chỉ phản ánh dữ liệu được stack chấp nhận theo ngữ nghĩa socket; còn queue, driver, đường truyền và xử lý phía peer.",
+      "refs": [
+        "kernel",
+        "tcp"
+      ],
+      "artifact": "notes/week-15-tx.md với source version và call graph."
+    },
+    {
+      "n": 16,
+      "phase": 6,
+      "title": "Đường RX, NAPI và softirq",
+      "tasks": [
+        "Vẽ RX và socket receive queue",
+        "Giải thích NAPI budget ở mức khái niệm",
+        "Phân biệt IRQ, softirq và process context"
+      ],
+      "question": "Vì sao không thể suy ra số packet nhận bằng cách đếm interrupt?",
+      "answer": "Interrupt moderation, polling, batching và cơ chế driver khiến nhiều packet có thể được xử lý sau một interrupt; một số đường còn không bắt đầu bằng hardware interrupt.",
+      "refs": [
+        "napi",
+        "kernel"
+      ],
+      "artifact": "notes/week-16-rx.md và số liệu trước/sau tạo tải."
+    },
+    {
+      "n": 17,
+      "phase": 6,
+      "title": "qdisc, Netlink và các cấu trúc trung tâm",
+      "tasks": [
+        "Phân biệt control path/data path",
+        "Quan sát Netlink và ip monitor",
+        "Nối đúng sáu cấu trúc/subsystem chính"
+      ],
+      "question": "Mọi packet TCP đều được chương trình ip chuyển xuống kernel qua Netlink phải không?",
+      "answer": "Không. ip dùng Netlink để cấu hình/quan sát. Dữ liệu TCP của ứng dụng đi qua socket API và protocol stack tương ứng.",
+      "refs": [
+        "kernel",
+        "namespace"
+      ],
+      "artifact": "notes/week-17.md và sơ đồ quan hệ cấu trúc dữ liệu."
+    },
+    {
+      "n": 18,
+      "phase": 6,
+      "title": "Tracing một đường đi packet cụ thể",
+      "tasks": [
+        "Thu trace có phạm vi rõ ràng",
+        "Đối chiếu trace với capture",
+        "Giải thích execution context và giới hạn đo"
+      ],
+      "question": "Không thấy một hàm trong function trace có chứng minh đường đó không chạy không?",
+      "answer": "Chưa. Hàm có thể inline, bị filter, không traceable hoặc implementation khác phiên bản; phải kiểm tra phương pháp đo và source tương ứng.",
+      "refs": [
+        "kernel",
+        "napi"
+      ],
+      "artifact": "notes/week-18-trace.md, trace mẫu và kết luận có giới hạn."
+    },
+    {
+      "n": 19,
+      "phase": 7,
+      "title": "MAC, PHY, MDIO và Device Tree",
+      "tasks": [
+        "Phân biệt đường data và MDIO",
+        "Xác định MAC/PHY/driver trên board hoặc DTS mẫu",
+        "Giải thích các thuộc tính Device Tree liên quan"
+      ],
+      "question": "MDIO có phải đường truyền Ethernet payload giữa MAC và PHY không?",
+      "answer": "Không. MDIO là đường quản lý register của PHY. Dữ liệu đi qua interface như MII/RMII/RGMII/SGMII tùy thiết kế.",
+      "refs": [
+        "phy",
+        "bootlin"
+      ],
+      "artifact": "notes/week-19-hardware-map.md, sơ đồ và nguồn datasheet."
+    },
+    {
+      "n": 20,
+      "phase": 7,
+      "title": "Driver Ethernet: probe, DMA và RX/TX ring",
+      "tasks": [
+        "Lần theo probe/open/stop",
+        "Giải thích vòng đời TX descriptor",
+        "Nêu nguyên tắc DMA mapping và ownership"
+      ],
+      "question": "Vì sao CPU ghi xong buffer chưa luôn có nghĩa thiết bị DMA thấy ngay nội dung đúng?",
+      "answer": "Cần tuân thủ DMA API, quy tắc coherency/synchronization và thứ tự truy cập của nền tảng. Cache và memory ordering có thể làm giả định ghi CPU → thiết bị thấy ngay bị sai.",
+      "refs": [
+        "kernel",
+        "napi"
+      ],
+      "artifact": "notes/week-20-driver.md và sơ đồ descriptor lifecycle."
+    },
+    {
+      "n": 21,
+      "phase": 7,
+      "title": "Bring-up, link và lỗi phần cứng",
+      "tasks": [
+        "Đo Ethernet hai chiều và counter delta",
+        "Phân tích được link recovery",
+        "Lập cây chẩn đoán link-up nhưng mất dữ liệu"
+      ],
+      "question": "Link up và không có lỗi ở socket có loại trừ lỗi phần cứng Ethernet không?",
+      "answer": "Không. Cần xem dữ liệu thực tế, MAC/PHY error counters, DMA/driver và đặc điểm lỗi theo tốc độ/tải; link negotiation chỉ là một phần của hệ thống.",
+      "refs": [
+        "phy",
+        "kernel"
+      ],
+      "artifact": "notes/week-21-bringup.md với bảng đo trên board."
+    },
+    {
+      "n": 22,
+      "phase": 8,
+      "title": "Đo throughput, latency và packet loss",
+      "tasks": [
+        "Phân biệt bốn đại lượng hiệu năng",
+        "Đo baseline và ba lượt mỗi cấu hình",
+        "Đối chiếu retransmission với impairment"
+      ],
+      "question": "Throughput giảm sau khi thêm loss có đủ để kết luận CPU của board yếu không?",
+      "answer": "Không. TCP có thể giảm tốc do mất gói/congestion response; cần đối chiếu RTT, retransmission, CPU, counter và bottleneck đường truyền.",
+      "refs": [
+        "kernel",
+        "tcp"
+      ],
+      "artifact": "notes/week-22-performance.csv cùng giải thích kết quả."
+    },
+    {
+      "n": 23,
+      "phase": 8,
+      "title": "Queueing, offload và tối ưu có bằng chứng",
+      "tasks": [
+        "Tính đúng BDP và đơn vị",
+        "Giải thích ảnh hưởng offload lên capture",
+        "Chấp nhận hoặc bác bỏ tối ưu bằng số liệu"
+      ],
+      "question": "Vì sao capture trên máy gửi có thể báo bad TCP checksum trong khi peer vẫn nhận bình thường?",
+      "answer": "Capture có thể xảy ra trước lúc NIC hoàn thiện checksum offload. Cần kiểm tra offload, vị trí bắt packet và capture phía nhận trước khi kết luận dữ liệu hỏng.",
+      "refs": [
+        "tcp",
+        "kernel"
+      ],
+      "artifact": "notes/week-23-tuning.md: giả thuyết, kết quả, tradeoff và cách khôi phục."
+    },
+    {
+      "n": 24,
+      "phase": 8,
+      "title": "Dự án Linux gateway và telemetry",
+      "tasks": [
+        "Gateway và telemetry chạy lại được từ đầu",
+        "Năm lỗi được phân tích bằng bằng chứng",
+        "Hoàn tất README và tự đánh giá nghiệm thu"
+      ],
+      "question": "Điều gì làm một báo cáo lỗi có giá trị hơn dòng “đã sửa, chạy được”?",
+      "answer": "Nó nêu triệu chứng, điều kiện tái hiện, giả thuyết, bằng chứng khoanh vùng, nguyên nhân, thay đổi và phép kiểm chứng sau sửa; người khác có thể lặp lại.",
+      "refs": [
+        "bootlin",
+        "kernel"
+      ],
+      "artifact": "gateway/, src/, reports/ và README đủ để chạy lại dự án."
+    }
+  ],
+  "phases": [
+    {
+      "id": 1,
+      "title": "Nền tảng & môi trường",
+      "range": "01–02",
+      "goal": "Dựng lab lặp lại được; hiểu process, file descriptor và namespace."
+    },
+    {
+      "id": 2,
+      "title": "Giao thức & đường đi packet",
+      "range": "03–05",
+      "goal": "Giải thích Ethernet, IP, routing, TCP/UDP và IPv6 bằng capture."
+    },
+    {
+      "id": 3,
+      "title": "Cấu hình & chẩn đoán",
+      "range": "06–08",
+      "goal": "Làm chủ bridge, VLAN, policy routing, DNS và lỗi kết nối."
+    },
+    {
+      "id": 4,
+      "title": "Lập trình socket bằng C",
+      "range": "09–11",
+      "goal": "Viết ứng dụng chịu được partial I/O, slow peer và mất kết nối."
+    },
+    {
+      "id": 5,
+      "title": "Firewall, NAT & conntrack",
+      "range": "12–14",
+      "goal": "Theo dõi đường đi packet qua hook và giải thích chuyển đổi địa chỉ."
+    },
+    {
+      "id": 6,
+      "title": "Linux networking stack",
+      "range": "15–18",
+      "goal": "Lần theo RX/TX, đọc source đúng phiên bản và quan sát execution context."
+    },
+    {
+      "id": 7,
+      "title": "Ethernet trên embedded Linux",
+      "range": "19–21",
+      "goal": "Nối Device Tree, MAC/PHY, driver và đường truyền phần cứng."
+    },
+    {
+      "id": 8,
+      "title": "Hiệu năng & dự án tổng hợp",
+      "range": "22–24",
+      "goal": "Đo có phương pháp và hoàn thành gateway cùng ứng dụng telemetry."
+    }
+  ],
+  "resources": [
+    {
+      "id": "bootlin",
+      "title": "Bootlin · Embedded Linux Networking",
+      "url": "https://bootlin.com/training/networking/",
+      "kind": "Giáo trình",
+      "note": "Slides và lab miễn phí; dùng xuyên suốt, chọn phần tương ứng với tuần đang học."
+    },
+    {
+      "id": "namespace",
+      "title": "Linux man-pages · Network namespaces",
+      "url": "https://man7.org/linux/man-pages/man7/network_namespaces.7.html",
+      "kind": "Userspace",
+      "note": "Tài nguyên được cô lập và liên hệ với veth, ip-netns."
+    },
+    {
+      "id": "tcp",
+      "title": "Linux man-pages · TCP",
+      "url": "https://man7.org/linux/man-pages/man7/tcp.7.html",
+      "kind": "Userspace",
+      "note": "Ngữ nghĩa TCP, socket options, trạng thái và các giới hạn trên Linux."
+    },
+    {
+      "id": "kernel",
+      "title": "Linux kernel · Networking documentation",
+      "url": "https://www.kernel.org/doc/html/latest/networking/",
+      "kind": "Kernel",
+      "note": "Mục lục cho bridge, driver, sk_buff, scaling, SocketCAN và các subsystem. Đối chiếu phiên bản với kernel lab."
+    },
+    {
+      "id": "napi",
+      "title": "Linux kernel · NAPI",
+      "url": "https://docs.kernel.org/networking/napi.html",
+      "kind": "Kernel",
+      "note": "Interrupt, polling, budget và execution context của RX/TX processing."
+    },
+    {
+      "id": "phy",
+      "title": "Linux kernel · PHY Abstraction Layer",
+      "url": "https://docs.kernel.org/networking/phy.html",
+      "kind": "Phần cứng",
+      "note": "MAC/PHY, MDIO, interface mode và yêu cầu timing của RGMII."
+    },
+    {
+      "id": "nft",
+      "title": "nftables · Quick reference",
+      "url": "https://wiki.nftables.org/wiki-nftables/index.php/Quick_reference-nftables_in_10_minutes",
+      "kind": "Firewall",
+      "note": "Table, chain, hook, priority, counter và các biểu thức lọc."
+    }
+  ],
+  "setup": "#!/usr/bin/env bash\nset -euo pipefail\n# Chạy trong VM Linux: sudo bash setup.sh\n# Dừng nếu namespace đã tồn tại; dùng cleanup trước khi dựng lại.\nif [ \"$(id -u)\" -ne 0 ]; then\n  echo \"Chạy script bằng sudo trong VM lab.\" >&2\n  exit 1\nfi\nfor ns in lnx-client lnx-router lnx-server; do\n  if ip netns list | awk '{print $1}' | grep -Fxq \"$ns\"; then\n    echo \"Namespace $ns đã tồn tại; cleanup trước khi dựng lại.\" >&2\n    exit 1\n  fi\ndone\nfor ns in lnx-client lnx-router lnx-server; do\n  ip netns add \"$ns\"\n  ip -n \"$ns\" link set lo up\ndone\n# Tạo veth trực tiếp trong namespace để không đụng tên interface host.\nip -n lnx-client link add c0 type veth peer name r0 netns lnx-router\nip -n lnx-server link add s0 type veth peer name r1 netns lnx-router\nip -n lnx-client addr add 10.10.1.2/24 dev c0\nip -n lnx-router addr add 10.10.1.1/24 dev r0\nip -n lnx-router addr add 10.10.2.1/24 dev r1\nip -n lnx-server addr add 10.10.2.2/24 dev s0\nip -n lnx-client link set c0 up\nip -n lnx-router link set r0 up\nip -n lnx-router link set r1 up\nip -n lnx-server link set s0 up\nip -n lnx-client route add default via 10.10.1.1\nip -n lnx-server route add default via 10.10.2.1\nip netns exec lnx-router sysctl -w net.ipv4.ip_forward=1\necho \"Lab sẵn sàng. Không có kết nối Internet mặc định.\"\nip netns exec lnx-client ping -c 3 10.10.2.2",
+  "cleanup": "#!/usr/bin/env bash\nset -euo pipefail\n# Trước hết Ctrl+C các capture, iperf3 và ứng dụng đang chạy trong lab.\nif [ \"$(id -u)\" -ne 0 ]; then\n  echo \"Chạy script bằng sudo trong VM lab.\" >&2\n  exit 1\nfi\n# Không xóa namespace khi còn process: tránh để lab cũ tồn tại ẩn.\nfor ns in lnx-client lnx-router lnx-server; do\n  if ip netns list | awk '{print $1}' | grep -Fxq \"$ns\"; then\n    if [ -n \"$(ip netns pids \"$ns\")\" ]; then\n      echo \"$ns còn process; dừng các terminal/ứng dụng trong lab trước.\" >&2\n      ip netns pids \"$ns\"\n      exit 1\n    fi\n  fi\ndone\nfor ns in lnx-client lnx-router lnx-server; do\n  if ip netns list | awk '{print $1}' | grep -Fxq \"$ns\"; then\n    ip netns del \"$ns\"\n  fi\ndone",
+  "capture": "# Terminal 1: bắt ở phía router gần client; Ctrl+C để kết thúc\nsudo ip netns exec lnx-router tcpdump -ni r0 -e -vv 'arp or icmp or tcp port 5201'\n# Terminal 2: tạo traffic\nsudo ip netns exec lnx-client ping -c 3 10.10.2.2\n# Lưu pcap (tạo thư mục captures trước)\nsudo ip netns exec lnx-router tcpdump -ni r0 -w captures/lab.pcap\n# File pcap có thể thuộc root; mở bằng tài khoản thường sau khi chỉnh quyền phù hợp.\n# Wireshark GUI không cần chạy bằng root để đọc pcap đã lưu.",
+  "project": [
+    "Script setup/cleanup tái hiện được hai subnet và route hai chiều; không sửa interface quản trị của host.",
+    "Firewall có counter, chỉ cho phép luồng dự kiến; phân biệt được local input với transit forwarding.",
+    "IPv4 SNAT/DNAT có capture trước/sau và mô tả conntrack; có một luồng IPv6 hoạt động.",
+    "Telemetry bằng C có length framing, giới hạn payload/queue, timeout, partial I/O và reconnect có backoff.",
+    "Phân tích đủ năm lỗi: mất link, sai DNS, packet loss, MTU mismatch và server đọc chậm.",
+    "Đo baseline và điều kiện có impairment ít nhất ba lượt; ghi kernel, topology, MTU, offload và CPU liên quan.",
+    "README ghi dependencies, build/run, kết quả mong đợi và cách khôi phục; chạy lại từ môi trường sạch.",
+    "Nếu chuyển lên board: ghi MAC/PHY/driver/DTS và đo hai chiều; nếu chưa có board, ghi rõ phần chưa kiểm chứng."
+  ]
+}

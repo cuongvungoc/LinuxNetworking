@@ -1,0 +1,23 @@
+# Apply only inside lnx-router on a fresh lab.
+table inet study_gateway {
+  chain forward {
+    type filter hook forward priority 0; policy drop;
+    ct state established,related counter accept
+    iifname "r0" oifname "r1" ip daddr 10.10.2.2 tcp dport { 53, 9001 } counter accept
+    # DNS server in chapter 8; both UDP and TCP queries cross the gateway.
+    iifname "r0" oifname "r1" ip daddr 10.10.2.2 udp dport 53 counter accept
+    iifname "r0" oifname "r1" ip protocol icmp counter accept
+    # IPv6 path for the static lab; allow the telemetry TCP flow and ICMPv6.
+    iifname "r0" oifname "r1" ip6 daddr fd10:2::2 tcp dport 9001 counter accept
+    meta l4proto ipv6-icmp counter accept
+    counter
+  }
+  chain prerouting {
+    type nat hook prerouting priority dstnat; policy accept;
+    iifname "r0" ip daddr 10.10.1.1 tcp dport 15201 counter dnat ip to 10.10.2.2:9001
+  }
+  chain postrouting {
+    type nat hook postrouting priority srcnat; policy accept;
+    oifname "r1" ip saddr 10.10.1.0/24 counter masquerade
+  }
+}
